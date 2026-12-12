@@ -24,7 +24,7 @@ namespace Il2CppDumper
 
         public void Decompile(Config config, string outputDir)
         {
-            var writer = new StreamWriter(new FileStream(outputDir + "dump.cs", FileMode.Create), new UTF8Encoding(false));
+            using var writer = new StreamWriter(new FileStream(outputDir + "dump.cs", FileMode.Create), new UTF8Encoding(false));
             //dump image
             for (var imageIndex = 0; imageIndex < metadata.imageDefs.Length; imageIndex++)
             {
@@ -387,13 +387,9 @@ namespace Il2CppDumper
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine("ERROR: Some errors in dumping");
-                    writer.Write("/*");
-                    writer.Write(e);
-                    writer.Write("*/\n}\n");
+                    throw new InvalidDataException($"Failed to export image {metadata.GetStringFromIndex(imageDef.nameIndex)}", e);
                 }
             }
-            writer.Close();
         }
 
         public string GetCustomAttribute(Il2CppImageDefinition imageDef, int customAttributeIndex, uint token, string padding = "")
